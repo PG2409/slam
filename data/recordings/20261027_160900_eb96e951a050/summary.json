@@ -1,0 +1,227 @@
+{
+  "samples_saved": 194331,
+  "frames_saved": 1254,
+  "sequence_gaps_within_connection": 0,
+  "end_reason": "disconnect",
+  "sensors": {
+    "2": {
+      "sensor_type": 2,
+      "count": 13680,
+      "first_timestamp_ns": 318399361728655,
+      "last_timestamp_ns": 318672941726897,
+      "measured_hz": 50.000000321295424
+    },
+    "5": {
+      "sensor_type": 8,
+      "count": 4,
+      "first_timestamp_ns": 318399299749384,
+      "last_timestamp_ns": 318399621134280,
+      "measured_hz": 9.334601710716363
+    },
+    "1": {
+      "sensor_type": 1,
+      "count": 55381,
+      "first_timestamp_ns": 318399373502040,
+      "last_timestamp_ns": 318672947764553,
+      "measured_hz": 202.43132336825138
+    },
+    "6": {
+      "sensor_type": 9,
+      "count": 5537,
+      "first_timestamp_ns": 318399323835946,
+      "last_timestamp_ns": 318672874614553,
+      "measured_hz": 20.237558921202563
+    },
+    "4": {
+      "sensor_type": 4,
+      "count": 55370,
+      "first_timestamp_ns": 318399398203811,
+      "last_timestamp_ns": 318672946514553,
+      "measured_hz": 202.41031593217133
+    },
+    "9": {
+      "sensor_type": 14,
+      "count": 6839,
+      "first_timestamp_ns": 318399411728655,
+      "last_timestamp_ns": 318672931726897,
+      "measured_hz": 25.00000016068295
+    },
+    "8": {
+      "sensor_type": 11,
+      "count": 13841,
+      "first_timestamp_ns": 318399405519175,
+      "last_timestamp_ns": 318672919254605,
+      "measured_hz": 50.600749458675914
+    },
+    "13": {
+      "sensor_type": 18,
+      "count": 231,
+      "first_timestamp_ns": 318399439306728,
+      "last_timestamp_ns": 318672040619553,
+      "measured_hz": 0.8437230093152616
+    },
+    "14": {
+      "sensor_type": 19,
+      "count": 231,
+      "first_timestamp_ns": 318399439306728,
+      "last_timestamp_ns": 318672040619553,
+      "measured_hz": 0.8437230093152616
+    },
+    "7": {
+      "sensor_type": 10,
+      "count": 5536,
+      "first_timestamp_ns": 318399420155009,
+      "last_timestamp_ns": 318672874614553,
+      "measured_hz": 20.241030295245178
+    },
+    "10": {
+      "sensor_type": 15,
+      "count": 5536,
+      "first_timestamp_ns": 318399420155009,
+      "last_timestamp_ns": 318672874614553,
+      "measured_hz": 20.241030295245178
+    },
+    "3": {
+      "sensor_type": 3,
+      "count": 5536,
+      "first_timestamp_ns": 318399420155009,
+      "last_timestamp_ns": 318672874614553,
+      "measured_hz": 20.241030295245178
+    },
+    "17": {
+      "sensor_type": 27,
+      "count": 1,
+      "first_timestamp_ns": 318398446689175,
+      "last_timestamp_ns": 318398446689175,
+      "measured_hz": null
+    },
+    "21": {
+      "sensor_type": 5,
+      "count": 1364,
+      "first_timestamp_ns": 318399298946207,
+      "last_timestamp_ns": 318672798929605,
+      "measured_hz": 4.983546920427225
+    },
+    "22": {
+      "sensor_type": 33171001,
+      "count": 118,
+      "first_timestamp_ns": 318398098948082,
+      "last_timestamp_ns": 318670798928824,
+      "measured_hz": 0.4290429345893247
+    },
+    "11": {
+      "sensor_type": 16,
+      "count": 5535,
+      "first_timestamp_ns": 318399479426623,
+      "last_timestamp_ns": 318672924014553,
+      "measured_hz": 20.238103967947858
+    },
+    "29": {
+      "sensor_type": 33171037,
+      "count": 4,
+      "first_timestamp_ns": 318368574351854,
+      "last_timestamp_ns": 318453286664152,
+      "measured_hz": 0.035413978424371585
+    },
+    "30": {
+      "sensor_type": 33171052,
+      "count": 1216,
+      "first_timestamp_ns": 318399453694228,
+      "last_timestamp_ns": 318672755952261,
+      "measured_hz": 4.4456273751433635
+    },
+    "20": {
+      "sensor_type": 35,
+      "count": 5535,
+      "first_timestamp_ns": 318399523881311,
+      "last_timestamp_ns": 318672900564605,
+      "measured_hz": 20.24313095513168
+    },
+    "32": {
+      "sensor_type": 33171055,
+      "count": 570,
+      "first_timestamp_ns": 318399453694228,
+      "last_timestamp_ns": 318672755952261,
+      "measured_hz": 2.081944013544505
+    },
+    "24": {
+      "sensor_type": 33171024,
+      "count": 6921,
+      "first_timestamp_ns": 318399551404332,
+      "last_timestamp_ns": 318672911381897,
+      "measured_hz": 25.31460553092323
+    },
+    "35": {
+      "sensor_type": 33171070,
+      "count": 1363,
+      "first_timestamp_ns": 318399498934280,
+      "last_timestamp_ns": 318672798929605,
+      "measured_hz": 4.983534662634558
+    },
+    "36": {
+      "sensor_type": 33171074,
+      "count": 1363,
+      "first_timestamp_ns": 318399498934280,
+      "last_timestamp_ns": 318672798929605,
+      "measured_hz": 4.983534662634558
+    },
+    "38": {
+      "sensor_type": 33171082,
+      "count": 2,
+      "first_timestamp_ns": 318379914422688,
+      "last_timestamp_ns": 318401409898290,
+      "measured_hz": 0.04652141773997116
+    },
+    "37": {
+      "sensor_type": 33171075,
+      "count": 1,
+      "first_timestamp_ns": 318399597815269,
+      "last_timestamp_ns": 318399597815269,
+      "measured_hz": null
+    },
+    "26": {
+      "sensor_type": 33171032,
+      "count": 36,
+      "first_timestamp_ns": 318399602441936,
+      "last_timestamp_ns": 318664402366584,
+      "measured_hz": 0.13217526419815145
+    },
+    "25": {
+      "sensor_type": 33171028,
+      "count": 1362,
+      "first_timestamp_ns": 318399598937300,
+      "last_timestamp_ns": 318672798929605,
+      "measured_hz": 4.981698529773682
+    },
+    "33": {
+      "sensor_type": 33171066,
+      "count": 1,
+      "first_timestamp_ns": 318399621393394,
+      "last_timestamp_ns": 318399621393394,
+      "measured_hz": null
+    },
+    "34": {
+      "sensor_type": 33171067,
+      "count": 1,
+      "first_timestamp_ns": 318399621417613,
+      "last_timestamp_ns": 318399621417613,
+      "measured_hz": null
+    },
+    "31": {
+      "sensor_type": 33171054,
+      "count": 1215,
+      "first_timestamp_ns": 318399680952353,
+      "last_timestamp_ns": 318672880953563,
+      "measured_hz": 4.443631019850683
+    },
+    "19": {
+      "sensor_type": 30,
+      "count": 1,
+      "first_timestamp_ns": 318404493386050,
+      "last_timestamp_ns": 318404493386050,
+      "measured_hz": null
+    }
+  },
+  "last_phone_status": null,
+  "elapsed_seconds": 288.62567520000005
+}

@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "kind": "brahm_mental_model",
+  "generation": 0,
+  "created_at": "2026-10-24T19:15:43.238580+00:00",
+  "updated_at": "2026-10-24T19:15:45.252777+00:00",
+  "system": "visual_inertial_slam",
+  "environment": {
+    "id": "synthetic_room",
+    "provenance": "initial_user_config",
+    "observations": [
+      {
+        "recorded_at": "2026-10-24T19:15:45.252763+00:00",
+        "run_id": "processed",
+        "quality": {
+          "camera": 0.9836065573770492,
+          "imu": 1.0,
+          "compass": 0.0,
+          "tracking": 0.9836065573770492,
+          "uncertainty": 0.9718388286665561
+        },
+        "provenance": "processed_slam_evidence"
+      }
+    ]
+  },
+  "parts": {
+    "camera": {
+      "trust": 0.9967213114754099,
+      "observations": 1,
+      "last_quality": 0.9836065573770492
+    },
+    "imu": {
+      "trust": 1.0,
+      "observations": 1,
+      "last_quality": 1.0
+    },
+    "compass": {
+      "trust": 0.16000000000000003,
+      "observations": 1,
+      "last_quality": 0.0
+    }
+  },
+  "task": {
+    "id": "visual_inertial_slam",
+    "episodes": [
+      {
+        "run_id": "processed",
+        "recorded_at": "2026-10-24T19:15:45.252763+00:00",
+        "quality": {
+          "camera": 0.9836065573770492,
+          "imu": 1.0,
+          "compass": 0.0,
+          "tracking": 0.9836065573770492,
+          "uncertainty": 0.9718388286665561
+        },
+        "tracking_counts": {
+          "LOST": 1,
+          "TRACKING": 60
+        },
+        "uncertainty_m": 0.028977203320928475,
+        "independent_evaluation": null,
+        "route_pattern": {
+          "models": [
+            {
+              "model": "gemma3:1b",
+              "weight": 1.0,
+              "device": "gpu"
+            }
+          ],
+          "cpu_timing": {
+            "encoder_wall_us": 26532,
+            "memory_search_us": 1,
+            "queue_us": 48,
+            "gate_us": 38,
+            "affinity_pinned": true
+          },
+          "gpu": {
+            "available": true,
+            "utilization": 0.2,
+            "free_bytes": 6836715520
+          }
+        }
+      }
+    ],
+    "active_pattern": {
+      "models": [
+        {
+          "model": "gemma3:1b",
+          "weight": 1.0,
+          "device": "gpu"
+        }
+      ],
+      "cpu_timing": {
+        "encoder_wall_us": 26532,
+        "memory_search_us": 1,
+        "queue_us": 48,
+        "gate_us": 38,
+        "affinity_pinned": true
+      },
+      "gpu": {
+        "available": true,
+        "utilization": 0.2,
+        "free_bytes": 6836715520
+      }
+    }
+  },
+  "dna": {
+    "generation": 0,
+    "gravity_mps2": 9.80665,
+    "sensor_trust": {
+      "camera": 1.0,
+      "imu": 1.0,
+      "compass": 0.2
+    },
+    "provenance": "baseline_physical_prior"
+  },
+  "candidates": [
+    {
+      "created_at": "2026-10-24T19:15:45.252763+00:00",
+      "source_run": "processed",
+      "sensor_trust": {
+        "camera": 0.9967213114754099,
+        "imu": 1.0,
+        "compass": 0.16000000000000003
+      },
+      "basis": "session adaptation; requires held-out promotion"
+    }
+  ],
+  "promotion_policy": {
+    "minimum_heldout_runs": 3,
+    "requires_lower_error": true,
+    "rollback": "previous dna is retained in history"
+  },
+  "history": []
+}

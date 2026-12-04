@@ -1,0 +1,11 @@
+[package]
+name = "brahm_bridge"
+version = "0.1.0"
+edition = "2021"
+description = "JSON-RPC bridge exposing brahm_step() and jev_route() to Python SLAM in <0.2ms."
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+brahm_core = { path = "../brahm_core" }
+autonomous_platform = { path = "../autonomous_platform" }

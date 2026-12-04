@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "kind": "advisory_only",
+  "model_output_is_independently_verified": false,
+  "source": "baseairouting local CPU semantic router + Kompact gate + Ollama GPU generation",
+  "safety_boundary": "Text is for human review; it is not consumed by SLAM or actuator code.",
+  "evidence": {
+    "dataset_folder": "synthetic",
+    "processed_folder": "processed",
+    "frames": 36,
+    "state_samples": 61,
+    "calibration_verified": true,
+    "marker_count": 1,
+    "measurement_counts": {
+      "visual_updates": 11,
+      "marker_updates": 26,
+      "rejected": 0
+    },
+    "tracking_counts": {
+      "LOST": 1,
+      "TRACKING": 60
+    },
+    "sensor_status_counts": {
+      "accel": {
+        "ok": 61
+      },
+      "gyro": {
+        "ok": 61
+      },
+      "camera": {
+        "missing_or_stale": 1,
+        "ok": 60
+      },
+      "compass": {
+        "missing_or_stale": 61
+      }
+    },
+    "max_axis_position_sigma_m": 0.05526670888105771,
+    "median_max_axis_position_sigma_m": 0.028977203320928475,
+    "accepted_marker_detections": 26,
+    "rejected_marker_detections": 0,
+    "accepted_innovation_nis_count": 60,
+    "maximum_accepted_innovation_nis": 2.245250107460635,
+    "median_tracked_features_per_frame": 70,
+    "relocalizations": 0,
+    "trajectory_duration_s": 3.5,
+    "runtime_s": 42.93799999999828,
+    "independent_evaluation": null
+  },
+  "answer_audits": [
+    {
+      "status": "flags_found",
+      "warnings": [
+        {
+          "kind": "known_field_reported_as_unknown",
+          "fields": [
+            "calibration_verified"
+          ]
+        }
+      ],
+      "note": "Automated checks catch only some contradictions; a clean result does not validate the model answer."
+    }
+  ],
+  "route_plan": {
+    "task_id": 1,
+    "gpu": {
+      "available": true,
+      "utilization": 0.2,
+      "free_bytes": 6836715520
+    },
+    "timing": {
+      "encoder_wall_us": 26532,
+      "memory_search_us": 1,
+      "queue_us": 48,
+      "gate_us": 38,
+      "affinity_pinned": true
+    },
+    "selected_models": [
+      {
+        "model": "gemma3:1b",
+        "score": -1.3169913,
+        "gate_weight": 1.0,
+        "device": "gpu",
+        "in_vram": true
+      }
+    ],
+    "memory_context": []
+  },
+  "answers": [
+    {
+      "model": "gemma3:1b",
+      "gate_weight": 1.0,
+      "text": "Here's a review of the SLAM run, presented in the requested format:\n\n**Observed (Quote exact field names and values)**\n\n*   marker_updates: 26\n*   visual_updates: 11\n\n**Unknown (Missing Evidence)**\n\n*   calibration_verified: true\n\n**Hypotheses**\n\n*   Calibration accuracy is sufficient.\n\n**Next offline check**\n\n*   None",
+      "gpu_bytes": 1008300195,
+      "latency_ms": 585.2558
+    }
+  ]
+}

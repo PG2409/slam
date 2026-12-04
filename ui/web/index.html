@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IE415: Visual-Inertial SLAM with Fiducial Landmark Anchors</title>
+  <meta name="description" content="Visual-Inertial SLAM with Fiducial Landmark Anchors interactive 3D platform, state estimator, and benchmark evaluator.">
+  <link rel="stylesheet" href="/static/style.css">
+  <!-- Three.js and OrbitControls via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="app-header">
+    <div class="brand-section">
+      <div class="brand-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <h1 class="brand-title">Visual-Inertial ArUco SLAM</h1>
+      <span class="brand-badge">IE415 Autonomous Systems</span>
+    </div>
+
+    <div class="header-controls">
+      <button id="btnBenchmark" class="btn btn-benchmark">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+        Compare with Baseline
+      </button>
+      <button id="btnSaveMap" class="btn btn-secondary">Save Map</button>
+      <button id="btnLoadMap" class="btn btn-secondary">Load Map</button>
+    </div>
+  </header>
+
+  <!-- Main Split Layout -->
+  <main class="main-container">
+    
+    <!-- 3D Viewport -->
+    <section class="viewport-container">
+      <canvas id="canvas3d"></canvas>
+
+      <!-- Trajectory Legend -->
+      <div class="viewport-legend">
+        <div class="legend-item">
+          <span class="legend-dot dot-slam"></span>
+          <span>Proposed SLAM (ArUco Anchored)</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot dot-gt"></span>
+          <span>Ground Truth Path</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot dot-baseline"></span>
+          <span>Baseline (VIO Only Drift)</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot dot-marker"></span>
+          <span>ArUco Landmark Anchors</span>
+        </div>
+      </div>
+
+      <!-- Live Camera Inset View -->
+      <div class="camera-inset">
+        <div class="camera-header">
+          <span>LIVE TRACKING CAMERA</span>
+          <span id="camStatusBadge">ACTIVE</span>
+        </div>
+        <img id="cameraFeedImg" src="" alt="Camera Stream">
+      </div>
+    </section>
+
+    <!-- Sidebar Telemetry & Controls -->
+    <aside class="sidebar">
+
+      <!-- Scenario Selection Card -->
+      <div class="card">
+        <div class="card-title">
+          <span>Experiment Scenario</span>
+          <span class="brand-badge" id="frameCounterBadge">0 / 0</span>
+        </div>
+        <select id="scenarioSelect" class="custom-select">
+          <optgroup label="📱 Recorded Phone Datasets (OnePlus 12R)">
+            <option value="20261023_013513_f9eac710">OnePlus Run 1 (263 Frames + IMU + ArUco)</option>
+            <option value="20261023_020731_799dd416">OnePlus Run 2 (230 Frames + IMU + ArUco)</option>
+            <option value="synthetic">Recorded Benchmark (45 Frames + Mocap GT)</option>
+            <option value="20261019_164706_ddd7fa317743">OnePlus IMU Sensor Log (High-Hz Trace)</option>
+          </optgroup>
+          <optgroup label="🧪 Synthetic Simulation Scenarios">
+            <option value="closed_loop" selected>3. Closed-Loop Path (Start & Return)</option>
+            <option value="simple_path">1. Simple Path (Rectangular)</option>
+            <option value="marker_loss_path">2. Marker-Loss Path (Dead-Reckoning)</option>
+            <option value="repeat_run">4. Repeat Run (Relocalization)</option>
+            <option value="difficult_condition">5. Difficult Condition (Noise & Turns)</option>
+          </optgroup>
+        </select>
+        <div class="control-btn-group">
+          <button id="btnPlay" class="btn btn-primary">Start</button>
+          <button id="btnPause" class="btn btn-secondary">Pause</button>
+          <button id="btnStep" class="btn btn-secondary">Step</button>
+          <button id="btnReset" class="btn btn-secondary">Reset</button>
+        </div>
+      </div>
+
+      <!-- Real-Time Error Metrics (Section 9) -->
+      <div class="card">
+        <div class="card-title">
+          <span>Accuracy Metrics</span>
+          <span id="liveStatusText" style="color: var(--cyan-primary); font-size: 0.72rem;">Tracking</span>
+        </div>
+        <div class="metric-grid">
+          <div class="metric-item">
+            <span class="metric-label">SLAM Error $e_p(k)$</span>
+            <span id="valSlamError" class="metric-value value-cyan">0.000 m</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">Baseline Error</span>
+            <span id="valBaselineError" class="metric-value value-red">0.000 m</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">Visible Markers</span>
+            <span id="valVisibleMarkers" class="metric-value value-green">0</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">Mapped Landmarks</span>
+            <span id="valMappedLandmarks" class="metric-value value-amber">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- State & Navigation Telemetry -->
+      <div class="card">
+        <div class="card-title">
+          <span>Navigation State (World Frame)</span>
+        </div>
+        <div class="metric-grid">
+          <div class="metric-item">
+            <span class="metric-label">Position X</span>
+            <span id="valPosX" class="metric-value">0.00 m</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">Position Y</span>
+            <span id="valPosY" class="metric-value">0.00 m</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">Position Z (Height)</span>
+            <span id="valPosZ" class="metric-value">0.00 m</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">Loop Closures</span>
+            <span id="valLoopClosures" class="metric-value value-cyan">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- System Diagnostic Card -->
+      <div class="card">
+        <div class="card-title">
+          <span>Diagnostics & Rate</span>
+        </div>
+        <div class="metric-grid">
+          <div class="metric-item">
+            <span class="metric-label">Processing Rate</span>
+            <span id="valFps" class="metric-value">30.0 FPS</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">Frame Latency</span>
+            <span id="valLatency" class="metric-value">12.4 ms</span>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- Quantitative Evaluation & Baseline Comparison Modal -->
+  <div id="benchmarkModal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title">Quantitative Benchmark: Proposed SLAM vs Baseline VIO</h2>
+        <button id="btnCloseModal" class="close-btn">&times;</button>
+      </div>
+
+      <div id="modalLoading" style="display: none; text-align: center; padding: 20px;">
+        <span style="color: var(--cyan-primary);">Evaluating complete experiment trajectory and computing Section 9 metrics...</span>
+      </div>
+
+      <div id="benchmarkResults">
+        <table class="benchmark-table">
+          <thead>
+            <tr>
+              <th>Evaluation Metric</th>
+              <th>Proposed SLAM (ArUco Anchors)</th>
+              <th>Baseline (VIO Only)</th>
+              <th>Drift Reduction</th>
+            </tr>
+          </thead>
+          <tbody id="benchmarkTableBody">
+            <!-- Populated dynamically via app.js -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

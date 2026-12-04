@@ -1,0 +1,330 @@
+{
+  "kind": "hello",
+  "protocol": "oneplus-msckf-v1",
+  "session_id": "dc16a133-35ed-4bdf-858e-57a4eccac0e0",
+  "device": "OnePlus CPH2585",
+  "android": "16",
+  "elapsed_realtime_ns": 580933148057,
+  "sensors": [
+    {
+      "key": 1,
+      "type": 1,
+      "name": "bmi26x Accelerometer Non-wakeup",
+      "vendor": "BOSCH",
+      "resolution": 0.004785645287483931,
+      "maximum_range": 156.90640258789062
+    },
+    {
+      "key": 2,
+      "type": 2,
+      "name": "mmc56x3x Magnetometer Non-wakeup",
+      "vendor": "memsic",
+      "resolution": 0.09759999811649323,
+      "maximum_range": 3000.02880859375
+    },
+    {
+      "key": 3,
+      "type": 3,
+      "name": "Rotation Vector  Non-wakeup",
+      "vendor": "QTI",
+      "resolution": 0.009999999776482582,
+      "maximum_range": 1
+    },
+    {
+      "key": 4,
+      "type": 4,
+      "name": "bmi26x Gyroscope Non-wakeup",
+      "vendor": "BOSCH",
+      "resolution": 0.0010652636410668492,
+      "maximum_range": 34.906558990478516
+    },
+    {
+      "key": 5,
+      "type": 8,
+      "name": "tcs3720 Proximity Sensor Wakeup",
+      "vendor": "oplus",
+      "resolution": 1,
+      "maximum_range": 5
+    },
+    {
+      "key": 6,
+      "type": 9,
+      "name": "gravity  Non-wakeup",
+      "vendor": "QTI",
+      "resolution": 0.009999999776482582,
+      "maximum_range": 156.91000366210938
+    },
+    {
+      "key": 7,
+      "type": 10,
+      "name": "linear_acceleration",
+      "vendor": "QTI",
+      "resolution": 0.009999999776482582,
+      "maximum_range": 156.91000366210938
+    },
+    {
+      "key": 8,
+      "type": 11,
+      "name": "Rotation Vector  Non-wakeup",
+      "vendor": "QTI",
+      "resolution": 0.009999999776482582,
+      "maximum_range": 1
+    },
+    {
+      "key": 9,
+      "type": 14,
+      "name": "mmc56x3x Magnetometer-Uncalibrated Non-wakeup",
+      "vendor": "memsic",
+      "resolution": 0.09759999811649323,
+      "maximum_range": 3000.02880859375
+    },
+    {
+      "key": 10,
+      "type": 15,
+      "name": "Game Rotation Vector  Non-wakeup",
+      "vendor": "QTI",
+      "resolution": 0.009999999776482582,
+      "maximum_range": 1
+    },
+    {
+      "key": 11,
+      "type": 16,
+      "name": "bmi26x Gyroscope-Uncalibrated Non-wakeup",
+      "vendor": "BOSCH",
+      "resolution": 0.0010652636410668492,
+      "maximum_range": 34.906558990478516
+    },
+    {
+      "key": 12,
+      "type": 17,
+      "name": "sns_smd  Wakeup",
+      "vendor": "QTI",
+      "resolution": 1,
+      "maximum_range": 1
+    },
+    {
+      "key": 13,
+      "type": 18,
+      "name": "pedometer Oplus Step_detect Sensor Non-wakeup",
+      "vendor": "oplus",
+      "resolution": 1,
+      "maximum_range": 1
+    },
+    {
+      "key": 14,
+      "type": 19,
+      "name": "pedometer  Non-wakeup",
+      "vendor": "oplus",
+      "resolution": 1,
+      "maximum_range": 4294967296
+    },
+    {
+      "key": 15,
+      "type": 20,
+      "name": "sns_geomag_rv  Non-wakeup",
+      "vendor": "QTI",
+      "resolution": 0.009999999776482582,
+      "maximum_range": 1
+    },
+    {
+      "key": 16,
+      "type": 22,
+      "name": "pick_up_motion  Wakeup",
+      "vendor": "oplus",
+      "resolution": 1,
+      "maximum_range": 1
+    },
+    {
+      "key": 17,
+      "type": 27,
+      "name": "device_orient  Non-wakeup",
+      "vendor": "oplus",
+      "resolution": 1,
+      "maximum_range": 1
+    },
+    {
+      "key": 18,
+      "type": 29,
+      "name": "stationary_detect",
+      "vendor": "QTI",
+      "resolution": 1,
+      "maximum_range": 1
+    },
+    {
+      "key": 19,
+      "type": 30,
+      "name": "motion_detect",
+      "vendor": "QTI",
+      "resolution": 1,
+      "maximum_range": 1
+    },
+    {
+      "key": 20,
+      "type": 35,
+      "name": "bmi26x Accelerometer-Uncalibrated Non-wakeup",
+      "vendor": "BOSCH",
+      "resolution": 0.004785645287483931,
+      "maximum_range": 156.90640258789062
+    },
+    {
+      "key": 21,
+      "type": 5,
+      "name": "OPLUS Fusion Light Sensor Next Gen",
+      "vendor": "OPLUS",
+      "resolution": 1,
+      "maximum_range": 65535
+    },
+    {
+      "key": 22,
+      "type": 33171001,
+      "name": "OPLUS Fusion RGB Sensor",
+      "vendor": "OPLUS",
+      "resolution": 1,
+      "maximum_range": 65535
+    },
+    {
+      "key": 23,
+      "type": 33171009,
+      "name": "free_fall  Wakeup",
+      "vendor": "oplus",
+      "resolution": 0.009999999776482582,
+      "maximum_range": 1
+    },
+    {
+      "key": 24,
+      "type": 33171024,
+      "name": "sensor_logger  Non-wakeup",
+      "vendor": "oplus",
+      "resolution": 0.009999999776482582,
+      "maximum_range": 1
+    },
+    {
+      "key": 25,
+      "type": 33171028,
+      "name": "tcs3720 Oplus Wise_RGB Sensor Non-wakeup",
+      "vendor": "oplus",
+      "resolution": 0.10000000149011612,
+      "maximum_range": 65535
+    },
+    {
+      "key": 26,
+      "type": 33171032,
+      "name": "lux_aod  Wakeup",
+      "vendor": "oplus",
+      "resolution": 0.009999999776482582,
+      "maximum_range": 1
+    },
+    {
+      "key": 27,
+      "type": 33171034,
+      "name": "pedometer_minute  Wakeup",
+      "vendor": "oplus",
+      "resolution": 0.009999999776482582,
+      "maximum_range": 1
+    },
+    {
+      "key": 28,
+      "type": 33171036,
+      "name": "elevator_detect  Wakeup",
+      "vendor": "oplus",
+      "resolution": 0.009999999776482582,
+      "maximum_range": 1
+    },
+    {
+      "key": 29,
+      "type": 33171037,
+      "name": "oplus_activity_recognition  Wakeup",
+      "vendor": "oplus",
+      "resolution": 0.009999999776482582,
+      "maximum_range": 1
+    },
+    {
+      "key": 30,
+      "type": 33171052,
+      "name": "stk37600 Oplus RGB Sensor Rear Non-wakeup",
+      "vendor": "oplus",
+      "resolution": 1,
+      "maximum_range": 65535
+    },
+    {
+      "key": 31,
+      "type": 33171054,
+      "name": "stk37600 Oplus Flicker Sensor Rear Non-wakeup",
+      "vendor": "oplus",
+      "resolution": 1,
+      "maximum_range": 65535
+    },
+    {
+      "key": 32,
+      "type": 33171055,
+      "name": "stk37600 Oplus Ambient Light Sensor Rear Non-wakeup",
+      "vendor": "oplus",
+      "resolution": 1,
+      "maximum_range": 65535
+    },
+    {
+      "key": 33,
+      "type": 33171066,
+      "name": "gesture_prox gesture prox Sensor Wakeup",
+      "vendor": "oplus",
+      "resolution": 0.009999999776482582,
+      "maximum_range": 5
+    },
+    {
+      "key": 34,
+      "type": 33171067,
+      "name": "phone_prox phone prox Sensor Wakeup",
+      "vendor": "oplus",
+      "resolution": 0.009999999776482582,
+      "maximum_range": 5
+    },
+    {
+      "key": 35,
+      "type": 33171070,
+      "name": "tcs3720 Oplus High_pwm Light Sensor Non-wakeup",
+      "vendor": "oplus",
+      "resolution": 0.10000000149011612,
+      "maximum_range": 65535
+    },
+    {
+      "key": 36,
+      "type": 33171074,
+      "name": "tcs3720 Oplus High_pwm CCT Sensor Non-wakeup",
+      "vendor": "oplus",
+      "resolution": 0.10000000149011612,
+      "maximum_range": 65535
+    },
+    {
+      "key": 37,
+      "type": 33171075,
+      "name": "pocket pocket Sensor Wakeup",
+      "vendor": "oplus",
+      "resolution": 0.009999999776482582,
+      "maximum_range": 5
+    },
+    {
+      "key": 38,
+      "type": 33171082,
+      "name": "lay_detect  Non-wakeup",
+      "vendor": "oplus",
+      "resolution": 0.009999999776482582,
+      "maximum_range": 1
+    },
+    {
+      "key": 39,
+      "type": 33171083,
+      "name": "flight_detect",
+      "vendor": "oplus",
+      "resolution": 0.009999999776482582,
+      "maximum_range": 1
+    },
+    {
+      "key": 40,
+      "type": 32,
+      "name": "Dynamic Sensor Manager",
+      "vendor": "Google",
+      "resolution": 1,
+      "maximum_range": 1
+    }
+  ]
+}

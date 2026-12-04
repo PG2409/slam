@@ -1,0 +1,16 @@
+# ──────────────────────────────────────────────────────────────────
+# Unified Rust Platform Workspace
+# Autonomous Safety Core, Adaptive MoE Routing, BRAHM Core & Bridge
+# ──────────────────────────────────────────────────────────────────
+[workspace]
+members = [
+    "routing",
+    "autonomous",
+    "brahm_bridge",
+    "brahm_core",
+]
+resolver = "2"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

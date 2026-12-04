@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>p</title>
+
+  <!-- Modern Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+
+  <!-- Three.js: Local Offline First with CDN Fallback -->
+  <script src="/static/three.min.js"></script>
+  <script>
+    if (typeof window.THREE === 'undefined') {
+      document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');
+    }
+  </script>
+
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+  <!-- Top App Navigation & Header -->
+  <header>
+    <div class="brand-section">
+      <div class="brand-logo">1+</div>
+      <div class="brand-title">
+        <h1>
+          OnePlus 12R Live Telemetry & 2D/3D Map Studio
+          <span class="badge-tag">PDR • MSCKF • 3D SPATIAL SLAM</span>
+        </h1>
+        <div class="brand-sub">Synchronized Camera Vision, 2D/3D Spatial Trajectory, Gyroscope Dynamics & Sensor
+          Telemetry</div>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <!-- Link back to 3D SLAM Visualizer -->
+      <a href="http://localhost:8000" target="_blank" class="btn"
+        style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;border-color:var(--accent-cyan);color:var(--accent-cyan)"
+        title="Open 3D SLAM State Estimator on port 8000">
+        <span>🌐</span> 3D SLAM (8000)
+      </a>
+
+      <!-- Live Wi-Fi Stream Toggle Button -->
+      <button class="live-pill" id="liveStreamPill" title="Click for phone Wi-Fi connection setup">
+        <span class="pulse-dot"></span>
+        <span id="liveStatusText">LIVE RECEIVER: READY</span>
+      </button>
+
+      <!-- Folder Root Switcher -->
+      <button class="btn" id="switchRootBtn" title="Switch recording folder">
+        <span>📁</span>
+        <span id="currentRootLabel">Target Desktop Recordings</span>
+      </button>
+
+      <!-- Session Selector -->
+      <div class="selector-group">
+        <label for="sessionSelect">Session</label>
+        <select id="sessionSelect">
+          <option value="">Scanning sessions...</option>
+        </select>
+      </div>
+
+      <!-- Export CSV -->
+      <button class="btn btn-primary" id="exportCsvBtn" title="Download sensor stream as CSV">
+        <span>⬇</span> Export CSV
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Dashboard -->
+  <main>
+
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- 1. VIDEO ON TOP: SYNCHRONIZED CAMERA VISION & TRACKING     -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <section class="card camera-top-card" id="cameraCard">
+      <div class="card-header">
+        <div class="card-title">
+          <span>📷</span> Synchronized Camera Vision & Marker Tracking
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <button class="btn" id="toggleOverlayBtn" title="Toggle KLT features & ArUco marker detection overlay"
+            style="font-size:12px;padding:6px 12px;border-color:var(--accent-cyan);color:var(--accent-cyan)">
+            <span>🎯</span> Overlay: ON
+          </button>
+          <button class="btn" id="prevFrameBtn" title="Previous frame" style="font-size:12px;padding:6px 12px">⏮
+            Previous</button>
+          <button class="btn" id="nextFrameBtn" title="Next frame" style="font-size:12px;padding:6px 12px">⏭
+            Next</button>
+          <span class="badge-tag" id="frameSeqBadge"
+            style="font-size:12px;padding:6px 10px;background:rgba(0,242,254,0.15);color:var(--accent-cyan)">FRAME
+            #0</span>
+        </div>
+      </div>
+
+      <!-- Main Video Feed Display Area -->
+      <div class="camera-top-box">
+        <img id="cameraImage" alt="Synchronized phone camera frame" style="display:none">
+        <div class="camera-empty" id="cameraEmpty">
+          <span style="font-size:18px;font-weight:600">📡 Telemetry-only recording session</span><br>
+          <span style="font-size:13px;color:var(--text-dim)">(Camera preview activates automatically when frames are
+            recorded in data/recordings)</span>
+        </div>
+      </div>
+
+      <!-- Synchronized Master Playback Timeline Bar -->
+      <div class="playback-bar" style="margin-top:14px">
+        <div class="playback-controls">
+          <div class="control-buttons">
+            <button class="btn btn-primary" id="playBtn" style="padding:8px 18px;font-weight:600">
+              <span>▶</span> Play
+            </button>
+            <button class="btn speed-btn" data-speed="0.5">0.5×</button>
+            <button class="btn speed-btn active" data-speed="1.0">1.0×</button>
+            <button class="btn speed-btn" data-speed="2.0">2.0×</button>
+            <button class="btn speed-btn" data-speed="5.0">5.0×</button>
+            <button class="btn" id="loopBtn" title="Toggle repeat loop">🔁</button>
+          </div>
+          <div class="time-display" id="timeDisplay"
+            style="font-size:14px;font-family:var(--font-mono);color:var(--accent-cyan)">00:00.00 / 00:00.00</div>
+        </div>
+
+        <div class="timeline-slider-row" style="margin-top:8px">
+          <input type="range" id="timelineSlider" min="0" max="67" step="0.01" value="0">
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- 2. TWO BIG BOXES SIDE BY SIDE: 2D AND 3D TRAJECTORY VIEWS   -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <section class="dual-box-grid" id="slamMapCard">
+
+      <!-- BOX 1: 2D FLOORPLAN TRAJECTORY -->
+      <div class="card" style="margin-bottom:0">
+        <div class="card-header">
+          <div class="card-title">
+            <span>🗺️</span> 2D Floorplan Trajectory (PDR & MSCKF)
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            <button class="btn" id="toggleParticlesBtn" title="Toggle Particle Filter Distribution"
+              style="font-size:11px;padding:4px 8px;border-color:var(--accent-cyan);color:var(--accent-cyan)">✨
+              Particles: ON</button>
+            <button class="btn" id="toggleBaselineBtn" title="Toggle Dead-Reckoning Baseline"
+              style="font-size:11px;padding:4px 8px;border-color:var(--accent-rose);color:var(--accent-rose)">📉
+              Baseline: ON</button>
+            <button class="btn" id="toggleMarkersBtn" title="Toggle ArUco Landmark Anchors"
+              style="font-size:11px;padding:4px 8px;border-color:var(--accent-amber);color:var(--accent-amber)">🏷️
+              ArUco: ON</button>
+            <button class="btn" id="mapCenter" title="Center on current location"
+              style="font-size:11px;padding:4px 8px">🎯 Center</button>
+            <button class="btn" id="mapReset" title="Fit entire path" style="font-size:11px;padding:4px 8px">🔄
+              Fit</button>
+          </div>
+        </div>
+
+        <div class="map-wrapper" id="mapWrapper2D" style="display:block;height:480px">
+          <canvas id="mapCanvas"></canvas>
+
+          <!-- Live 2D Floorplan HUD -->
+          <div class="map-hud">
+            <div class="map-hud-item">
+              <span class="map-hud-label">Distance Walked</span>
+              <span class="map-hud-val" id="mapDistance">0.0 m</span>
+            </div>
+            <div class="map-hud-item">
+              <span class="map-hud-label">Current Heading</span>
+              <span class="map-hud-val" id="mapHeading">000° N</span>
+            </div>
+            <div class="map-hud-item">
+              <span class="map-hud-label">Estimated Steps</span>
+              <span class="map-hud-val" id="mapSteps">0 steps</span>
+            </div>
+            <div class="map-hud-item">
+              <span class="map-hud-label">Position (X, Y)</span>
+              <span class="map-hud-val" id="mapCoords">X: 0.00m, Y: 0.00m</span>
+            </div>
+          </div>
+
+          <!-- Floating Zoom Controls -->
+          <div class="map-controls-float">
+            <button class="map-ctrl-btn" id="mapZoomIn" title="Zoom in">+</button>
+            <button class="map-ctrl-btn" id="mapZoomOut" title="Zoom out">−</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOX 2: 3D SPATIAL SLAM TRAJECTORY -->
+      <div class="card" style="margin-bottom:0">
+        <div class="card-header">
+          <div class="card-title">
+            <span>🌐</span> 3D Spatial SLAM Trajectory (6-DOF World Frame)
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            <button class="btn btn-primary" id="runSlamBtn" title="Execute Full Offline/Live SLAM Optimization"
+              style="font-size:11px;padding:4px 10px">⚡ Run SLAM</button>
+            <!-- Hidden view mode tab triggers for JS compat -->
+            <div class="mode-tab-group" id="mapModeTabs" style="display:none">
+              <button class="mode-tab-btn" id="tabMode2D" data-mode="2d">2D</button>
+              <button class="mode-tab-btn" id="tabMode3D" data-mode="3d">3D</button>
+              <button class="mode-tab-btn active" id="tabModeSplit" data-mode="split">Split</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="map-3d-wrapper" id="mapWrapper3D" style="display:block;height:480px">
+          <canvas id="slam3dCanvas"></canvas>
+
+          <!-- Live 3D Spatial HUD -->
+          <div class="map-hud">
+            <div class="map-hud-item">
+              <span class="map-hud-label">3D Position (X, Y, Z)</span>
+              <span class="map-hud-val" id="slam3dCoords">X: 0.00m, Y: 0.00m, Z: 1.15m</span>
+            </div>
+            <div class="map-hud-item">
+              <span class="map-hud-label">Tracking Mode</span>
+              <span class="map-hud-val" id="slam3dTracking" style="color:var(--accent-cyan)">6-DOF Spatial
+                Trajectory</span>
+            </div>
+            <div class="map-hud-item">
+              <span class="map-hud-label">Controls</span>
+              <span class="map-hud-val" style="font-size:11px;color:var(--text-muted)">Left-Drag: Orbit | Right-Drag:
+                Pan | Scroll: Zoom</span>
+            </div>
+          </div>
+
+          <!-- 3D Camera Preset Controls -->
+          <div class="map-controls-float top-right">
+            <button class="map-ctrl-btn" id="btn3DPerspective" title="3D Perspective View">📐</button>
+            <button class="map-ctrl-btn" id="btn3DTop" title="Top-Down View">⬇️</button>
+            <button class="map-ctrl-btn" id="btn3DSide" title="Side Profile View">➡️</button>
+            <button class="map-ctrl-btn" id="btn3DFollow" title="Toggle Follow Phone Camera">🎥</button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Hidden compatibility container for mapContainerArea reference -->
+    <div id="mapContainerArea" class="map-split-view" style="display:none"></div>
+
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- 3. GYROSCOPE & ATTITUDE: 3D DIGITAL TWIN + GYRO WAVEFORM   -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <section class="dual-box-grid" id="gyroAttitudeSection">
+
+      <!-- LEFT: 3D Digital Twin Phone Attitude Reconstruction -->
+      <div class="card" style="margin-bottom:0">
+        <div class="card-header">
+          <div class="card-title">
+            <span>📱</span> 3D Digital Twin Attitude Reconstruction
+          </div>
+          <span class="badge-tag" style="background:rgba(0,242,254,0.1);color:var(--accent-cyan)">QUATERNION SYNC</span>
+        </div>
+
+        <div class="twin-wrapper" style="height:360px">
+          <canvas id="phoneCanvas"></canvas>
+          <div class="attitude-overlay">
+            <div class="attitude-row">
+              <span class="roll-color">Roll (X):</span>
+              <span class="attitude-val roll-color" id="valRoll">0.0°</span>
+            </div>
+            <div class="attitude-row">
+              <span class="pitch-color">Pitch (Y):</span>
+              <span class="attitude-val pitch-color" id="valPitch">0.0°</span>
+            </div>
+            <div class="attitude-row">
+              <span class="yaw-color">Yaw (Z):</span>
+              <span class="attitude-val yaw-color" id="valYaw">0.0°</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Gyroscope Angular Rate & IMU Waveforms + FFT -->
+      <div class="card" style="margin-bottom:0">
+        <div class="card-header">
+          <div class="card-title" id="chartTitle">
+            <span>🧭</span> Gyroscope (rad/s)
+          </div>
+          <div class="chart-legend" id="chartLegend"></div>
+        </div>
+
+        <div class="chart-container" style="height:230px">
+          <canvas id="chartCanvas"></canvas>
+        </div>
+
+        <!-- Dynamic Live Stats Strip -->
+        <div class="stats-strip" id="statsStrip" style="margin:8px 0"></div>
+
+        <!-- FFT Spectral Analysis Box -->
+        <div
+          style="background:rgba(15,23,42,0.6);padding:8px 12px;border-radius:8px;border:1px solid var(--border-subtle);display:flex;flex-direction:column;gap:4px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:10px;font-weight:600;color:var(--text-muted);text-transform:uppercase">Power Spectral
+              Density (FFT)</span>
+            <span style="font-size:10px;color:var(--text-dim)">Angular Velocity & Vibration Analysis</span>
+          </div>
+          <canvas id="fftCanvas" height="65"></canvas>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- 4. LAST: STATS, BENCHMARKING & SENSOR INVENTORY            -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+
+    <!-- Executive HUD Metric Cards -->
+    <section class="hud-grid" style="margin-top:6px">
+      <div class="hud-card">
+        <div class="hud-label">Total Samples Saved <span>📈</span></div>
+        <div class="hud-value" id="hudSamples">—</div>
+        <div class="hud-sub">Aggregate multi-channel records</div>
+      </div>
+      <div class="hud-card">
+        <div class="hud-label">Recording Duration <span>⏱</span></div>
+        <div class="hud-value" id="hudDuration">—</div>
+        <div class="hud-sub">Elapsed phone realtime</div>
+      </div>
+      <div class="hud-card">
+        <div class="hud-label">Effective Stream Rate <span>⚡</span></div>
+        <div class="hud-value" id="hudRate">—</div>
+        <div class="hud-sub">Aggregate sensor frequency</div>
+      </div>
+      <div class="hud-card">
+        <div class="hud-label">Active Sensors <span>🧭</span></div>
+        <div class="hud-value" id="hudActiveSensors">—</div>
+        <div class="hud-sub">Active continuous streams</div>
+      </div>
+    </section>
+
+    <!-- SLAM Quantitative Benchmarking HUD -->
+    <section class="card" style="padding:14px 18px">
+      <div class="card-header" style="margin-bottom:12px">
+        <div class="card-title">
+          <span>📊</span> Quantitative Benchmarking & Trajectory Performance (IE415)
+        </div>
+      </div>
+      <div class="slam-bench-hud">
+        <div class="bench-item">
+          <div class="bench-label">Active Filter</div>
+          <div class="bench-val" id="slamFilterName" style="color:var(--accent-cyan);font-size:14px">RBPF Particle
+            Filter</div>
+          <div class="bench-sub">ArUco Loop-Closure Correction</div>
+        </div>
+        <div class="bench-item">
+          <div class="bench-label">Endpoint Drift</div>
+          <div class="bench-val" id="slamEndpointDrift">0.02 m</div>
+          <div class="bench-sub" id="slamBaselineDrift">vs 1.65 m Baseline</div>
+        </div>
+        <div class="bench-item">
+          <div class="bench-label">Drift Reduction</div>
+          <div class="bench-val" id="slamDriftReduction" style="color:var(--accent-emerald)">98.8%</div>
+          <div class="bench-sub" id="slamDriftRate">0.51 cm / m travelled</div>
+        </div>
+        <div class="bench-item">
+          <div class="bench-label">Loop Residual</div>
+          <div class="bench-val" id="slamLoopResidual">2.0 cm</div>
+          <div class="bench-sub">Sub-inch Anchor Precision</div>
+        </div>
+        <div class="bench-item">
+          <div class="bench-label">ArUco Landmarks</div>
+          <div class="bench-val" id="slamMarkerCount">Mapped: 0</div>
+          <div class="bench-sub" id="slamReobservations">Re-observations: 0</div>
+        </div>
+        <div class="bench-item">
+          <div class="bench-label">Particle Cloud</div>
+          <div class="bench-val" id="slamParticleNeff">N_eff: 180 / 250</div>
+          <div class="bench-sub">Optimal Sample Diversity</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Complete OnePlus 12R Sensor Inventory (40 Sensors) -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span>🔬</span> Complete OnePlus 12R Sensor Inventory (40 Sensors)
+        </div>
+        <input type="text" class="search-input" id="inventorySearch" placeholder="Search sensor name or vendor...">
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="filter-pills">
+        <button class="pill active" data-category="all">All Sensors</button>
+        <button class="pill" data-category="motion">Motion (Accel/Gyro/Gravity)</button>
+        <button class="pill" data-category="orientation">Orientation & Vectors</button>
+        <button class="pill" data-category="magnetic">Magnetometer</button>
+        <button class="pill" data-category="ambient">Ambient (Light/Prox/RGB)</button>
+        <button class="pill" data-category="diagnostics">Diagnostics & OEM</button>
+      </div>
+
+      <div class="table-wrapper">
+        <table id="inventoryTable">
+          <thead>
+            <tr>
+              <th>Sensor Name</th>
+              <th>Type</th>
+              <th>Category</th>
+              <th>Unit</th>
+              <th>Samples Saved</th>
+              <th>Effective Rate</th>
+              <th>Status</th>
+              <th>Vendor</th>
+              <th>Accuracy Levels</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Populated via JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Live Wi-Fi Connection Info Modal -->
+  <div class="modal-backdrop" id="liveModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">Live Phone Wi-Fi Connection</div>
+        <button class="close-btn" id="closeLiveModal">✕</button>
+      </div>
+      <div style="font-size:13px;color:var(--text-muted);display:flex;flex-direction:column;gap:12px">
+        <p>Enter these connection details into the OnePlus app on your phone:</p>
+        <div
+          style="background:#090d16;padding:12px;border-radius:8px;border:1px solid var(--border-subtle);display:flex;flex-direction:column;gap:8px;font-family:var(--font-mono)">
+          <div><strong>IP Address:</strong> <span style="color:var(--accent-cyan)" id="liveIpText">10.200.6.249</span>
+          </div>
+          <div><strong>Port:</strong> <span style="color:var(--accent-cyan)" id="livePortText">8765</span></div>
+          <div><strong>Pairing Token:</strong> <span style="color:var(--accent-emerald)" id="liveTokenText">1234</span>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--text-dim)">
+          Make sure your phone and laptop are on the same Wi-Fi network (or laptop connected to phone hotspot).
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Folder Roots Switcher Modal -->
+  <div class="modal-backdrop" id="rootsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">Select Recordings Folder</div>
+        <button class="close-btn" id="closeRootsModal">✕</button>
+      </div>
+      <div class="path-list" id="rootsList">
+        <!-- Injected via JavaScript -->
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/three_phone.js"></script>
+  <script src="/static/map_view.js"></script>
+  <script src="/static/slam_3d_view.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+
+</html>

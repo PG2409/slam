@@ -1,0 +1,10 @@
+[package]
+name = "brahm_core"
+version = "0.1.0"
+edition = "2021"
+description = "Shared BRAHM types: Samkhya Darshan state machine, Tri-Guna modes, DNA schema, and MoE routing plan."
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+autonomous_platform = { path = "../autonomous_platform" }

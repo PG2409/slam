@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "generation": 0,
+  "provenance": "genesis_gen0_baseline",
+  "gravity_mps2": 9.80665,
+  "sensor_trust": {
+    "camera": 1.0,
+    "imu": 1.0,
+    "compass": 0.2
+  },
+  "physics_priors": {
+    "gravity": {
+      "value": 9.80665,
+      "variance": 0.001,
+      "unit": "m/s^2"
+    },
+    "imu_accel_bias_norm": {
+      "value": 0.0,
+      "variance": 0.04,
+      "unit": "m/s^2"
+    },
+    "imu_gyro_bias_norm": {
+      "value": 0.0,
+      "variance": 0.0004,
+      "unit": "rad/s"
+    }
+  },
+  "body_map": {
+    "camera": {
+      "r_nominal": 2.25,
+      "parameters": [],
+      "calibrated": false,
+      "note": "Pixel noise sigma^2 = 1.5^2"
+    },
+    "imu_accel": {
+      "r_nominal": 0.0144,
+      "parameters": [],
+      "calibrated": false,
+      "note": "Accel noise sigma^2 = 0.12^2"
+    },
+    "imu_gyro": {
+      "r_nominal": 0.000064,
+      "parameters": [],
+      "calibrated": false,
+      "note": "Gyro noise sigma^2 = 0.008^2"
+    },
+    "compass": {
+      "r_nominal": 0.0225,
+      "parameters": [],
+      "calibrated": false,
+      "note": "Mag heading sigma^2 = 0.15^2"
+    }
+  },
+  "task_patterns": {},
+  "hidden_states": {},
+  "landmark_anchors": {},
+  "hazard_zones": [],
+  "evolution_history": []
+}
