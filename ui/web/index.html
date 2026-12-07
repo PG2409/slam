@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>IE415: Visual-Inertial SLAM with Fiducial Landmark Anchors</title>
   <meta name="description" content="Visual-Inertial SLAM with Fiducial Landmark Anchors interactive 3D platform, state estimator, and benchmark evaluator.">
-  <link rel="stylesheet" href="/static/style.css">
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
+  <link rel="stylesheet" href="/static/style.css?v=20261207_3">
   <!-- Three.js and OrbitControls via CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -40,6 +41,30 @@
     <!-- 3D Viewport -->
     <section class="viewport-container">
       <canvas id="canvas3d"></canvas>
+
+      <!-- Live 3D Spatial HUD -->
+      <div class="spatial-hud">
+        <div class="spatial-hud-item">
+          <span class="spatial-hud-label">3D POSITION (X, Y, Z)</span>
+          <span class="spatial-hud-val" id="hudPos3d">X: 0.00m, Y: 0.00m, Z: 1.20m</span>
+        </div>
+        <div class="spatial-hud-item">
+          <span class="spatial-hud-label">TRACKING MODE</span>
+          <span class="spatial-hud-val" id="hudTrackingMode" style="color: var(--cyan-primary);">6-DOF Spatial Trajectory</span>
+        </div>
+        <div class="spatial-hud-item">
+          <span class="spatial-hud-label">CONTROLS</span>
+          <span class="spatial-hud-val" style="font-size: 0.72rem; color: var(--text-muted);">Left-Drag: Orbit | Right-Drag: Pan | Scroll: Zoom</span>
+        </div>
+      </div>
+
+      <!-- 3D Camera Preset Controls -->
+      <div class="view-presets-float">
+        <button class="view-preset-btn" id="btn3DPerspective" title="3D Perspective View">📐</button>
+        <button class="view-preset-btn" id="btn3DTop" title="Top-Down View">⬇️</button>
+        <button class="view-preset-btn" id="btn3DSide" title="Side Profile View">➡️</button>
+        <button class="view-preset-btn" id="btn3DFollow" title="Toggle Follow Camera">🎥</button>
+      </div>
 
       <!-- Trajectory Legend -->
       <div class="viewport-legend">
@@ -111,7 +136,7 @@
         </div>
         <div class="metric-grid">
           <div class="metric-item">
-            <span class="metric-label">SLAM Error $e_p(k)$</span>
+            <span class="metric-label">SLAM Error e<sub>p</sub>(k)</span>
             <span id="valSlamError" class="metric-value value-cyan">0.000 m</span>
           </div>
           <div class="metric-item">
@@ -204,6 +229,6 @@
     </div>
   </div>
 
-  <script src="/static/app.js"></script>
+  <script src="/static/app.js?v=20261207_3"></script>
 </body>
 </html>

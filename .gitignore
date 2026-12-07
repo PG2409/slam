@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.gradle/
+build/
+*.apk
+*.aab
+*.safetensors
+platform/routing/models/
+data/recordings/recordings/
+Group_*_Codebase.zip
+Group_*_Report.pdf

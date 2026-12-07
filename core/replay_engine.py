@@ -144,7 +144,8 @@ class Engine:
             # Marker pose permits a degraded visual start even with a missing IMU.
             # Give stationary initialization its first two seconds before using this fallback.
             if t-self.start_t<2.:return
-            startup_path=(self.folder/event['file']).resolve()
+            frame_rel=event.get('file') or f"frames/{int(event['seq']):010d}.jpg"
+            startup_path=(self.folder/frame_rel).resolve()
             if not startup_path.is_relative_to(self.folder.resolve()):raise ValueError('Frame path escapes dataset')
             startup_gray=cv2.imread(str(startup_path),cv2.IMREAD_GRAYSCALE)
             if startup_gray is None:return
@@ -156,7 +157,8 @@ class Engine:
             self.diagnostics.append({'t':t,'kind':'late_frame_rejected'});return
         if not self.health.sample('camera',t):return
         self.propagate_to(t)
-        path=(self.folder/event['file']).resolve()
+        frame_rel=event.get('file') or f"frames/{int(event['seq']):010d}.jpg"
+        path=(self.folder/frame_rel).resolve()
         if not path.is_relative_to(self.folder.resolve()):raise ValueError('Frame path escapes dataset')
         gray=cv2.imread(str(path),cv2.IMREAD_GRAYSCALE)
         if gray is None:raise ValueError('Unreadable camera frame: '+str(path))

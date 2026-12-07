@@ -1,0 +1,31 @@
+{
+  "frames": 355,
+  "state_samples": 953,
+  "calibration_verified": false,
+  "imu_initialized": false,
+  "filter": "15-error-state MSCKF + correlated camera clones + ArUco landmark states",
+  "estimator": "msckf",
+  "counts": {
+    "visual_updates": 187,
+    "marker_updates": 206,
+    "rejected": 49
+  },
+  "marker_count": 10,
+  "visual_loops": 0,
+  "optimization_attempts": 0,
+  "optimization_accepted": 0,
+  "tracking_counts": {
+    "INITIALIZING": 0,
+    "TRACKING": 526,
+    "DEGRADED": 34,
+    "LOST": 393
+  },
+  "confidence": "MSCKF covariance is model-based; verify coverage against surveyed ground truth. Optimized poses do not inherit filter covariance.",
+  "limitations": [
+    "Camera/IMU calibration must be measured on the actual phone.",
+    "Fixed-window boundary is held constant; this is an educational smoother, not full marginalization.",
+    "No phone hardware validation or APK build has been performed.",
+    "Depth is recorded when exposed; range fusion requires explicit calibrated measurements."
+  ],
+  "runtime_s": 16.40232829999877
+}

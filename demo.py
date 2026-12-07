@@ -23,7 +23,7 @@ OUTPUT_DIR = Path("data/demo_plots")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
-def run_and_plot_scenario(scenario_name: str, duration: float = 12.0) -> dict:
+def run_and_plot_scenario(scenario_name: str, duration: float = 12.0, prior_map_path: Path | None = None) -> dict:
     print(f"\n=======================================================")
     print(f"[*] Running Demonstration Scenario: {scenario_name}")
     print(f"=======================================================")
@@ -33,6 +33,13 @@ def run_and_plot_scenario(scenario_name: str, duration: float = 12.0) -> dict:
     frames, imu, gt = generator.generate_scenario(scenario_name, duration_sec=duration)
 
     pipe = SLAMPipeline(calib)
+    if scenario_name == "repeat_run":
+        if prior_map_path and prior_map_path.exists():
+            pipe.map_mgr.load_map(prior_map_path)
+            for lm in pipe.map_mgr.landmarks.values():
+                lm.is_anchor = True
+        else:
+            pipe.initialize_anchors(gt["marker_gt"])
 
     t0 = time.time()
     for i, f_data in enumerate(frames):
@@ -108,6 +115,12 @@ def run_and_plot_scenario(scenario_name: str, duration: float = 12.0) -> dict:
     plt.close()
     print(f"    [+] Saved figure to: {out_img}")
 
+    if scenario_name == "closed_loop":
+        map_out = Path("data/maps/room_map.json")
+        map_out.parent.mkdir(parents=True, exist_ok=True)
+        pipe.map_mgr.save_map(map_out)
+        print(f"    [+] Saved reconstructed room map to: {map_out}")
+
     return {
         "scenario": scenario_name,
         "slam": slam_met.to_dict(),
@@ -133,8 +146,9 @@ def main():
     print("================================================================================")
 
     all_results = []
+    map_path = Path("data/maps/room_map.json")
     for sc in scenarios:
-        res = run_and_plot_scenario(sc, duration=10.0)
+        res = run_and_plot_scenario(sc, duration=10.0, prior_map_path=map_path if sc == "repeat_run" else None)
         all_results.append(res)
 
     summary_path = OUTPUT_DIR / "demonstration_summary.json"

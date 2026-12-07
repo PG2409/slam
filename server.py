@@ -19,13 +19,21 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 import uvicorn
 
-from core.calibration import SystemCalibration
+from core.calibration import SystemCalibration, CameraCalibration
 from core.pipeline import SLAMPipeline
 from filters.inertial_propagator import IMUMeasurement
 from scenarios.dataset_generator import DatasetGenerator, SyntheticRoom
 from evaluation.metrics import EvaluationMetrics
 
 app = FastAPI(title="Visual-Inertial ArUco SLAM System", version="2.0.0")
+
+
+@app.middleware("http")
+async def add_no_cache_headers(request, call_next):
+    response = await call_next(request)
+    if request.url.path == "/" or request.url.path.startswith("/static/"):
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    return response
 
 # Setup directories
 BASE_DIR = Path(__file__).resolve().parent
@@ -67,6 +75,14 @@ def load_recording_dataset(folder_path: Path):
         t0_ns = None
         last_acc = np.array([0.0, 0.0, 9.81], dtype=np.float64)
         last_gyr = np.zeros(3, dtype=np.float64)
+        selected_keys: Dict[int, int] = {}
+        meta_file = folder_path / "metadata.json"
+        if meta_file.exists():
+            try:
+                meta = json.loads(meta_file.read_text(encoding="utf-8"))
+                selected_keys = {int(k): int(v) for k, v in meta.get("selected_sensors", {}).items()}
+            except Exception:
+                selected_keys = {}
 
         with open(events_file, "r", encoding="utf-8") as f:
             for line in f:
@@ -89,7 +105,12 @@ def load_recording_dataset(folder_path: Path):
 
                 if kind == "sensor":
                     stype = ev.get("sensor_type")
+                    skey = ev.get("sensor_key")
                     vals = ev.get("values", [])
+                    if stype in (1, 4) and skey is not None:
+                        selected_keys.setdefault(int(stype), int(skey))
+                        if int(skey) != selected_keys[int(stype)]:
+                            continue
                     if stype == 1 and len(vals) >= 3:
                         last_acc = np.array(vals[:3], dtype=np.float64)
                         imu_list.append(IMUMeasurement(timestamp=t_sec, accel=last_acc.copy(), gyro=last_gyr.copy()))
@@ -99,6 +120,8 @@ def load_recording_dataset(folder_path: Path):
 
                 elif kind == "frame":
                     rel_f = ev.get("file")
+                    if not rel_f and "seq" in ev:
+                        rel_f = f"frames/{int(ev['seq']):010d}.jpg"
                     if rel_f:
                         img_path = folder_path / rel_f
                         if img_path.exists():
@@ -161,20 +184,35 @@ def load_recording_dataset(folder_path: Path):
 
 
 def load_scenario(scenario_name: str, duration: float = 14.0):
-    global current_scenario, scenario_frames, scenario_imu, scenario_gt, current_frame_idx, is_running
+    global current_scenario, scenario_frames, scenario_imu, scenario_gt, current_frame_idx, is_running, pipeline, calib
     is_running = False
     current_scenario = scenario_name
 
     rec_path = RECORDINGS_DIR / scenario_name
     if rec_path.is_dir():
         scenario_frames, scenario_imu, scenario_gt = load_recording_dataset(rec_path)
+        w, h = 640, 480
+        if scenario_frames and scenario_frames[0].get("path"):
+            sample_img = cv2.imread(scenario_frames[0]["path"])
+            if sample_img is not None:
+                h, w = sample_img.shape[:2]
+        cam = CameraCalibration(
+            width=w, height=h,
+            fx=500.0 * (w / 640.0), fy=500.0 * (h / 480.0),
+            cx=w / 2.0, cy=h / 2.0
+        )
+        calib = SystemCalibration(camera=cam)
+        pipeline = SLAMPipeline(calib, marker_size=0.15, dictionary_name="DICT_4X4_50")
     else:
         scenario_frames, scenario_imu, scenario_gt = generator.generate_scenario(
             scenario_name, duration_sec=duration
         )
+        calib = SystemCalibration()
+        pipeline = SLAMPipeline(calib, marker_size=0.25, dictionary_name="DICT_4X4_50")
+        if scenario_name == "repeat_run" and "marker_gt" in scenario_gt:
+            pipeline.initialize_anchors(scenario_gt["marker_gt"])
 
     current_frame_idx = 0
-    pipeline.reset()
     pipeline.is_initialized = False
 
 
@@ -186,23 +224,37 @@ if WEB_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(WEB_DIR)), name="static")
 
 
+@app.middleware("http")
+async def disable_browser_cache(request, call_next):
+    response = await call_next(request)
+    if request.url.path == "/" or request.url.path.startswith("/static"):
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        response.headers["Pragma"] = "no-cache"
+    return response
+
+
 @app.get("/", response_class=HTMLResponse)
 async def get_index():
     index_file = WEB_DIR / "index.html"
     if not index_file.exists():
         return HTMLResponse("<h3>Web visualizer not found. Please ensure ui/web/index.html exists.</h3>")
-    return HTMLResponse(content=index_file.read_text(encoding="utf-8"))
+    return HTMLResponse(
+        content=index_file.read_text(encoding="utf-8"),
+        headers={"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0"}
+    )
 
 
 def get_available_recordings_info() -> List[dict]:
     recs = []
     if RECORDINGS_DIR.exists():
-        for p in RECORDINGS_DIR.iterdir():
-            if p.is_dir():
+        for p in sorted(RECORDINGS_DIR.iterdir()):
+            if p.is_dir() and p.name != "recordings":
                 frames_dir = p / "frames"
                 n_frames = len(list(frames_dir.glob("*.jpg"))) if frames_dir.exists() else 0
                 has_events = (p / "events.jsonl").exists()
-                if p.name.startswith("20261023_013513"):
+                if p.name.startswith("20261101_201927"):
+                    name = f"📱 OnePlus CPH2585 Primary ({n_frames} Frames + 10 ArUco Markers)"
+                elif p.name.startswith("20261023_013513"):
                     name = f"📱 OnePlus 12R Run 1 ({n_frames} Frames + IMU + ArUco)"
                 elif p.name.startswith("20261023_020731"):
                     name = f"📱 OnePlus 12R Run 2 ({n_frames} Frames + IMU + ArUco)"
@@ -483,6 +535,10 @@ async def websocket_telemetry(websocket: WebSocket):
                     landmarks_gt.append({"id": mid, "pos": list(lm)})
 
         map_dict = pipeline.map_mgr.to_dict() if hasattr(pipeline.map_mgr, "to_dict") else {}
+        landmarks_list = [
+            {"id": mid, "pos": lm.p_WM.tolist()}
+            for mid, lm in pipeline.map_mgr.landmarks.items()
+        ]
 
         init_pkt = {
             "type": "init",
@@ -490,6 +546,10 @@ async def websocket_telemetry(websocket: WebSocket):
             "total_frames": len(scenario_frames),
             "frame_idx": current_frame_idx,
             "landmarks_gt": landmarks_gt,
+            "landmarks": landmarks_list,
+            "slam_history": [p.tolist() for p in pipeline.slam_positions],
+            "baseline_history": [p.tolist() for p in pipeline.baseline_positions],
+            "gt_history": [p.tolist() for p in pipeline.gt_positions],
             "map": map_dict
         }
         await websocket.send_text(json.dumps(init_pkt))

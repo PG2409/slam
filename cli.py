@@ -32,6 +32,14 @@ def run_scenario_benchmark(scenario_name: str, duration: float = 12.0) -> dict:
     frames, imu, gt = generator.generate_scenario(scenario_name, duration_sec=duration)
 
     pipeline = SLAMPipeline(calib)
+    if scenario_name == "repeat_run":
+        map_path = Path("data/maps/room_map.json")
+        if map_path.exists():
+            pipeline.map_mgr.load_map(map_path)
+            for lm in pipeline.map_mgr.landmarks.values():
+                lm.is_anchor = True
+        else:
+            pipeline.initialize_anchors(gt["marker_gt"])
 
     for i, f_data in enumerate(frames):
         t_cam = f_data["timestamp"]
@@ -48,6 +56,10 @@ def run_scenario_benchmark(scenario_name: str, duration: float = 12.0) -> dict:
         )
 
     slam_met, base_met = pipeline.evaluate_run(gt["marker_gt"])
+    if scenario_name == "closed_loop":
+        map_out = Path("data/maps/room_map.json")
+        map_out.parent.mkdir(parents=True, exist_ok=True)
+        pipeline.map_mgr.save_map(map_out)
     return {
         "scenario": scenario_name,
         "slam": slam_met.to_dict(),
@@ -123,6 +135,7 @@ def main():
     p_proc.add_argument("--map", help="Prior surveyed map JSON")
     p_proc.add_argument("--no-smooth", action="store_true", help="Disable pose-graph smoothing")
     p_proc.add_argument("--estimator", choices=["msckf", "pf"], default="msckf", help="Estimator filter type")
+    p_proc.add_argument("--allow-uncalibrated", action="store_true", help="Allow exploratory replay with unverified calibration")
     p_proc.add_argument("--output", help="Output directory")
 
     # import
@@ -161,8 +174,9 @@ def main():
             args.config,
             args.map,
             smooth=not args.no_smooth,
+            allow_uncalibrated=args.allow_uncalibrated,
             estimator=args.estimator,
-            output_dir=args.output
+            output=args.output
         )
         print(f"Processed dataset saved to {out_dir}")
         print(json.dumps(summary, indent=2))

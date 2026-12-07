@@ -127,10 +127,83 @@ body {
   display: block;
 }
 
+/* Spatial 3D HUD Bar */
+.spatial-hud {
+  position: absolute;
+  top: 16px;
+  left: 20px;
+  right: 76px;
+  background: rgba(11, 16, 29, 0.86);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  border-radius: 10px;
+  padding: 10px 16px;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1.35fr;
+  gap: 14px;
+  z-index: 10;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.spatial-hud-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.spatial-hud-label {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.spatial-hud-val {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+/* Top-Right Camera Presets */
+.view-presets-float {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 12;
+}
+
+.view-preset-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  background: rgba(15, 23, 42, 0.88);
+  color: #e2e8f0;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(10px);
+  transition: all 0.15s ease;
+}
+
+.view-preset-btn:hover,
+.view-preset-btn.active {
+  border-color: var(--cyan-primary);
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.35);
+  background: rgba(0, 229, 255, 0.14);
+}
+
 /* Legend Overlay */
 .viewport-legend {
   position: absolute;
-  top: 18px;
+  top: 86px;
   left: 20px;
   background: var(--bg-card);
   backdrop-filter: blur(12px);

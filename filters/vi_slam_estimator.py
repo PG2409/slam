@@ -56,6 +56,7 @@ class VISLAMEstimator:
         self.state = NavState()
         self.keyframes: List[Keyframe] = []
         self.frame_counter: int = 0
+        self.prev_R_for_vo: Optional[np.ndarray] = None
         
         # Diagnostic & statistics
         self.total_loop_closures: int = 0
@@ -71,6 +72,7 @@ class VISLAMEstimator:
         self.state.b_a = np.zeros(3, dtype=np.float64)
         self.state.b_g = np.zeros(3, dtype=np.float64)
         self.state.cov = np.eye(15, dtype=np.float64) * 1e-3
+        self.prev_R_for_vo = self.state.R.copy()
 
     def process_imu(self, imu: IMUMeasurement) -> NavState:
         """Propagates state forward with high-rate IMU measurement."""
@@ -118,37 +120,41 @@ class VISLAMEstimator:
         if loop_closed and self.enable_graph_opt and len(self.keyframes) > 5:
             self.optimize_pose_graph()
 
+        self.prev_R_for_vo = self.state.R.copy()
         return self.state
 
     def _apply_vo_constraint(self, vo: VOResult) -> None:
         """
         Integrates visual odometry relative rotation constraint into navigation state.
-        Keeps orientation consistent and reduces gyro drift during marker loss.
+        Compares VO inter-frame rotation against IMU-propagated relative rotation since
+        the previous camera frame to prevent double-counting motion.
         """
-        # Estimated body rotation from VO: R_k = R_{k-1} * R_rel
-        # Note: camera frame to body frame extrinsics
+        if self.prev_R_for_vo is None or vo.inliers_count < 15 or vo.parallax_pixels < 0.5:
+            return
+
         R_C_rel = vo.R_rel
         R_B_rel = self.calib.R_IC @ R_C_rel @ self.calib.R_CI
-        
+        R_vo_pred = self.prev_R_for_vo @ R_B_rel
         R_curr = self.state.R
-        R_vo_pred = R_curr @ R_B_rel
 
-        # Measurement residual for rotation
         rot_err = (R_scipy.from_matrix(R_curr).inv() * R_scipy.from_matrix(R_vo_pred)).as_rotvec()
-        
-        # Gentle kalman update for orientation and gyro bias
+        if np.linalg.norm(rot_err) > 0.20:
+            # Reject outlier / degenerate planar Essential-matrix solutions
+            return
+
         H = np.zeros((3, 15))
         H[:, 6:9] = np.eye(3)
-        R_meas = np.eye(3) * 0.05
-        
+        R_meas = np.eye(3) * 0.08
+
         S = H @ self.state.cov @ H.T + R_meas
         K = self.state.cov @ H.T @ np.linalg.inv(S)
-        
+
         dx = K @ rot_err
-        dx = np.clip(dx, -0.5, 0.5)
+        dx = np.clip(dx, -0.25, 0.25)
         self._apply_error_state(dx)
         I_KH = np.eye(15) - K @ H
         self.state.cov = I_KH @ self.state.cov @ I_KH.T + K @ R_meas @ K.T
+        self.state.cov = 0.5 * (self.state.cov + self.state.cov.T)
 
     def _apply_marker_observations(
         self,
@@ -156,80 +162,87 @@ class VISLAMEstimator:
         timestamp: float
     ) -> bool:
         """
-        Fuses 6-DoF marker observations into the ES-EKF.
+        Fuses 6-DoF marker observations into the ES-EKF with Chi-Square outlier gating.
         Returns True if a loop closure (re-observation of older landmark) occurred.
         """
         loop_closure_detected = False
-        R_wb = self.state.R
-        p_wb = self.state.p
-
-        # Camera pose in world frame
-        # p_wc = p_wb + R_wb * p_BC
-        # R_wc = R_wb * R_BC
-        R_wc = R_wb @ self.calib.R_IC.T
-        p_wc = p_wb + R_wb @ (-self.calib.R_IC.T @ self.calib.p_IC)
+        p_BC = self.calib.p_IC
 
         for obs in observations:
+            R_wb = self.state.R
+            p_wb = self.state.p
+            R_wc = R_wb @ self.calib.R_IC
+            p_wc = p_wb + R_wb @ p_BC
+
             mid = obs.marker_id
-            # Marker in camera frame: ^C T_M
             R_cm = obs.R_CM
             p_cm = obs.tvec.flatten()
 
-            # Global marker pose hypothesis: ^W T_M = ^W T_C * ^C T_M
             p_wm_meas = p_wc + R_wc @ p_cm
             R_wm_meas = R_wc @ R_cm
             q_wm_meas = R_scipy.from_matrix(R_wm_meas).as_quat()
 
-            # Measurement covariance based on marker distance
             dist = obs.distance
             meas_noise_std = 0.02 * (1.0 + (dist / 2.0)**2)
             meas_cov = np.eye(3) * (meas_noise_std**2)
 
             if mid in self.map_mgr.landmarks:
-                # Landmark is already known: compute re-observation residual
                 lm = self.map_mgr.landmarks[mid]
-                
-                # Check for loop closure (observed again after > 30 frames and non-anchor)
+
                 if not lm.is_anchor and (timestamp - lm.last_observed > 2.0 or self.frame_counter - lm.observation_count > 25):
                     loop_closure_detected = True
                     self.total_loop_closures += 1
 
-                # Expected marker position from current state & map:
-                # p_cm_pred = R_wc^T * (p_wm - p_wc)
                 p_cm_pred = R_wc.T @ (lm.p_WM - p_wc)
                 residual_pos = p_cm - p_cm_pred
                 self.last_loop_closure_residual = float(np.linalg.norm(residual_pos))
 
-                # Direct body pose correction from marker position:
-                # p_wc_from_marker = lm.p_WM - R_wc @ p_cm
                 p_wc_from_marker = lm.p_WM - R_wc @ p_cm
-                p_wb_from_marker = p_wc_from_marker - R_wb @ self.calib.p_CI
-
-                # Residual in world frame
+                p_wb_from_marker = p_wc_from_marker - R_wb @ p_BC
                 pos_residual = p_wb_from_marker - self.state.p
 
-                # Kalman update on position
-                z = pos_residual
-                H = np.zeros((3, 15))
-                H[0:3, 0:3] = np.eye(3)
+                R_wc_from_marker = lm.R_WM @ R_cm.T
+                R_wb_from_marker = R_wc_from_marker @ self.calib.R_IC.T
+                rot_residual = (R_scipy.from_matrix(R_wb).inv() * R_scipy.from_matrix(R_wb_from_marker)).as_rotvec()
 
-                R_cov = np.eye(3) * (0.01**2 if lm.is_anchor else (0.04 + 0.02 * dist)**2)
+                # Position-only anchors (from initialize_anchors) store identity q_WM; use 3-DoF position update for them
+                use_rot = (not lm.is_anchor) or (not np.allclose(lm.q_WM, [0.0, 0.0, 0.0, 1.0], atol=1e-6))
+                if use_rot:
+                    z = np.concatenate([pos_residual, rot_residual])
+                    H = np.zeros((6, 15))
+                    H[0:3, 0:3] = np.eye(3)
+                    H[3:6, 6:9] = np.eye(3)
+                    pos_std = 0.015 if lm.is_anchor else (0.03 + 0.015 * dist)
+                    rot_std = 0.02 if lm.is_anchor else (0.04 + 0.015 * dist)
+                    R_cov = np.diag([pos_std**2]*3 + [rot_std**2]*3)
+                else:
+                    z = pos_residual
+                    H = np.zeros((3, 15))
+                    H[0:3, 0:3] = np.eye(3)
+                    pos_std = 0.015
+                    R_cov = np.eye(3) * (pos_std**2)
 
                 S = H @ self.state.cov @ H.T + R_cov
-                K = self.state.cov @ H.T @ np.linalg.inv(S)
+                S_inv = np.linalg.inv(S)
+                mahal_sq = float(z.T @ S_inv @ z)
+
+                # Chi-Square outlier gating (6-DoF 99% threshold = 16.81)
+                if not lm.is_anchor and lm.observation_count >= 5 and mahal_sq > 16.81 and np.linalg.norm(pos_residual) > 0.75:
+                    continue
+
+                K = self.state.cov @ H.T @ S_inv
                 dx = K @ z
-                dx = np.clip(dx, -1.0, 1.0)
+                dx[0:3] = np.clip(dx[0:3], -1.0, 1.0)
+                dx[3:6] = np.clip(dx[3:6], -2.0, 2.0)
+                dx[6:9] = np.clip(dx[6:9], -0.4, 0.4)
                 self._apply_error_state(dx)
 
-                # Joseph form covariance update
                 I_KH = np.eye(15) - K @ H
                 self.state.cov = I_KH @ self.state.cov @ I_KH.T + K @ R_cov @ K.T
                 self.state.cov = 0.5 * (self.state.cov + self.state.cov.T)
 
-                # Update landmark estimation
                 self.map_mgr.update_or_initialize(mid, p_wm_meas, q_wm_meas, meas_cov, timestamp)
             else:
-                # Newly discovered landmark: initialize in map
                 self.map_mgr.update_or_initialize(mid, p_wm_meas, q_wm_meas, meas_cov, timestamp)
 
         return loop_closure_detected

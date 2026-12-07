@@ -95,6 +95,9 @@ class Evaluator:
             fps = float(len(runtimes_sec) / max(sum(runtimes_sec), 1e-4)) if runtimes_sec else 30.0
             latency = float(np.mean(runtimes_sec) * 1000.0) if runtimes_sec else 12.0
             return EvaluationMetrics(
+                total_frames=N,
+                total_duration_sec=round(total_duration, 4),
+                total_distance_travelled_m=round(dist_travelled, 4),
                 ate_rmse_m=0.0,
                 ate_mean_m=0.0,
                 ate_max_m=0.0,
@@ -104,13 +107,10 @@ class Evaluator:
                 max_heading_error_deg=0.0,
                 mean_marker_position_error_m=0.0,
                 max_marker_position_error_m=0.0,
-                loop_closure_residual_mean_m=float(np.mean(loop_residuals)) if loop_residuals else 0.0,
-                total_loop_closures=len(loop_residuals),
-                processing_fps=round(fps, 1),
-                frame_latency_ms=round(latency, 2),
-                trajectory_length_m=round(dist_travelled, 2),
-                tracking_duration_sec=round(total_duration, 2),
-                marker_visibility_pct=round((detection_counts / max(N, 1)) * 100.0, 1)
+                mean_loop_closure_residual_m=float(np.mean(loop_residuals)) if loop_residuals else 0.0,
+                marker_detection_rate_pct=round((detection_counts / max(N, 1)) * 100.0, 2),
+                processing_fps=round(fps, 2),
+                mean_latency_ms=round(latency, 2)
             )
 
         # Interpolate ground truth positions to match estimation timestamps

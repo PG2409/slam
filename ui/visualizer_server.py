@@ -695,7 +695,13 @@ def compute_2d_trajectory(folder: Path) -> dict:
         total_dur = (events[-1][0] - t0) / 1e9
     else:
         t0 = 0
-        total_dur = msckf_waypoints[-1]["time_s"] if msckf_waypoints else 0.0
+        total_dur = (msckf_waypoints[-1]["time_s"] - msckf_waypoints[0]["time_s"]) if len(msckf_waypoints) > 1 else 0.0
+
+    # Normalize MSCKF waypoint timestamps to relative elapsed seconds [0, total_dur]
+    if msckf_waypoints:
+        t0_msckf = (t0 / 1e9) if t0 > 0 else msckf_waypoints[0]["time_s"]
+        for wp in msckf_waypoints:
+            wp["time_s"] = round(max(0.0, wp["time_s"] - t0_msckf), 2)
 
     rotations = []
     accels = []

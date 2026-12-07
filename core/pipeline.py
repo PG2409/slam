@@ -63,12 +63,18 @@ class SLAMPipeline:
     def __init__(
         self,
         calib: Optional[SystemCalibration] = None,
-        use_anchors: bool = True
+        use_anchors: bool = True,
+        marker_size: float = 0.25,
+        dictionary_name: str = "DICT_4X4_50"
     ):
         self.calib = calib or SystemCalibration()
         self.use_anchors = use_anchors
 
-        self.tracker = ArUcoTracker(self.calib.camera)
+        self.tracker = ArUcoTracker(
+            self.calib.camera,
+            default_marker_size=marker_size,
+            dictionary_name=dictionary_name
+        )
         self.estimator_slam = VISLAMEstimator(self.calib, use_markers=True, enable_graph_opt=True)
         self.estimator_baseline = VISLAMEstimator(self.calib, use_markers=False, enable_graph_opt=False)
 
@@ -77,6 +83,7 @@ class SLAMPipeline:
         self.slam_positions: List[np.ndarray] = []
         self.slam_orientations: List[np.ndarray] = []
         self.baseline_positions: List[np.ndarray] = []
+        self.baseline_orientations: List[np.ndarray] = []
         self.gt_positions: List[np.ndarray] = []
         self.gt_orientations: List[np.ndarray] = []
 
@@ -104,6 +111,7 @@ class SLAMPipeline:
         self.slam_positions.clear()
         self.slam_orientations.clear()
         self.baseline_positions.clear()
+        self.baseline_orientations.clear()
         self.gt_positions.clear()
         self.gt_orientations.clear()
         self.step_runtimes.clear()
@@ -128,7 +136,19 @@ class SLAMPipeline:
         # Initialize starting poses if first step
         if not self.is_initialized:
             p0 = gt_pos.copy() if gt_pos is not None else np.array([0.0, 0.0, 1.2], dtype=np.float64)
-            q0 = gt_quat.copy() if gt_quat is not None else np.array([0.0, 0.0, 0.0, 1.0], dtype=np.float64)
+            if gt_quat is not None:
+                q0 = gt_quat.copy()
+            elif len(imu_samples) > 0:
+                from scipy.spatial.transform import Rotation as R_scipy
+                a_mean = np.mean([m.accel for m in imu_samples], axis=0)
+                a_norm = np.linalg.norm(a_mean)
+                if a_norm > 1.0:
+                    rot_align, _ = R_scipy.align_vectors([[0.0, 0.0, 1.0]], [a_mean / a_norm])
+                    q0 = rot_align.as_quat()
+                else:
+                    q0 = np.array([0.0, 0.0, 0.0, 1.0], dtype=np.float64)
+            else:
+                q0 = np.array([0.0, 0.0, 0.0, 1.0], dtype=np.float64)
             self.estimator_slam.initialize_pose(p0, q0, timestamp)
             self.estimator_baseline.initialize_pose(p0, q0, timestamp)
             self.is_initialized = True
@@ -157,6 +177,7 @@ class SLAMPipeline:
         self.slam_positions.append(slam_state.p.copy())
         self.slam_orientations.append(slam_state.q.copy())
         self.baseline_positions.append(baseline_state.p.copy())
+        self.baseline_orientations.append(baseline_state.q.copy())
         if gt_pos is not None:
             self.gt_positions.append(gt_pos.copy())
         if gt_quat is not None:
@@ -252,7 +273,7 @@ class SLAMPipeline:
         baseline_metrics = Evaluator.evaluate(
             est_timestamps=np.array(self.timestamps),
             est_positions=np.array(self.baseline_positions),
-            est_orientations=np.array(self.slam_orientations),
+            est_orientations=np.array(self.baseline_orientations),
             gt_timestamps=np.array(self.timestamps),
             gt_positions=np.array(self.gt_positions),
             gt_orientations=np.array(self.gt_orientations),
